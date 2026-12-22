@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **Metrics server no longer listens on the network**: port 9091 was open on all interfaces, which makes
+  Windows Firewall prompt. It now uses `127.0.0.1`; set `PROMETHEUS_HOST=0.0.0.0` to open it (the Docker image does).
+
 ### Added
 - `llms.txt`, `llms-full.txt`, `glama.json` — fleet documentation and discovery files
 - `PRD.md` — product requirements document

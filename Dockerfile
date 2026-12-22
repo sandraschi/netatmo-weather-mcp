@@ -18,6 +18,8 @@ RUN pip install --upgrade pip \
 
 COPY . /app
 
+ENV PROMETHEUS_HOST=0.0.0.0
+
 EXPOSE 10823
 
 HEALTHCHECK --interval=30s --timeout=5s --retries=10 \

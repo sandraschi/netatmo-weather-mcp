@@ -258,6 +258,7 @@ netatmo-weather-mcp/
 | `NETATMO_PASSWORD` | Yes | - | Netatmo account password |
 | `NETATMO_SCOPE` | No | `read_station` | API permissions |
 | `METRICS_PORT` | No | `9091` | Prometheus metrics port |
+| `PROMETHEUS_HOST` | No | `127.0.0.1` | Metrics server bind address (the Docker image sets `0.0.0.0`) |
 | `ENABLE_METRICS` | No | `true` | Enable Prometheus metrics |
 | `LOG_LEVEL` | No | `INFO` | Logging level |
 | `WEBAPP_ORIGIN` | No | - | CORS origin for webapp (e.g. `http://localhost:10822`) |
