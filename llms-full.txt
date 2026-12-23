@@ -36,7 +36,9 @@ default 300s) reduces redundant API calls within a session.
 |----------|---------|-------------|
 | `NETATMO_SCOPE` | `read_station` | API scope |
 | `MCP_TRANSPORT` | `stdio` | Transport mode (stdio, http, sse) |
+| `MCP_HOST` | `127.0.0.1` | HTTP bind address |
 | `MCP_PORT` | `10823` | HTTP port |
+| `MCP_PATH` | `/mcp` | HTTP endpoint path |
 | `METRICS_PORT` | `9091` | Prometheus metrics |
 | `ENABLE_METRICS` | `true` | Enable Prometheus |
 | `LOG_LEVEL` | `INFO` | Logging level |

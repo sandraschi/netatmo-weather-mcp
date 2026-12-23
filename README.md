@@ -100,6 +100,12 @@ Add to your `claude_desktop_config.json`:
    netatmo-weather-mcp
    ```
 
+   Or over HTTP, at `http://127.0.0.1:10823/mcp` (health check at `/health`):
+   ```bash
+   netatmo-weather-mcp --http
+   ```
+   `MCP_TRANSPORT=http` does the same. Change the address with `--host`, `--port` and `--path`, or `MCP_HOST`, `MCP_PORT` and `MCP_PATH`. The server has no login, so keep it on `127.0.0.1` unless you trust the network. The webapp backend uses the same port; to run both, give one another port.
+
 ### Webapp (React + FastAPI)
 
 A browser UI runs alongside the MCP server for dashboards and station data.
@@ -190,7 +196,7 @@ weather_prediction_engine(
 ```
 netatmo-weather-mcp/
  src/netatmo_weather_mcp/
-    server.py              # FastMCP server (stdio entrypoint)
+    server.py              # FastMCP server (stdio and HTTP entrypoint)
     web_app.py             # FastAPI app for webapp backend (ports 10822/10823)
     core/
        netatmo_client.py  # Netatmo API client with authentication

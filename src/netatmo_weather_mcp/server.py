@@ -26,7 +26,7 @@ from pydantic import BaseModel, Field
 from .tools.ai_sampling import AISamplingTools
 from .tools.predictive_analytics import PredictiveAnalyticsTools
 from .tools.weather_monitoring import WeatherMonitoringTools
-from .transport import run_server
+from .transport import create_argument_parser, run_server
 
 _READ_ONLY = {"readonly": True}
 
@@ -428,11 +428,7 @@ def create_server() -> FastMCP:
 
 def main():
     """Main entry point for the Netatmo Weather MCP server."""
-    import argparse
-
-    parser = argparse.ArgumentParser(description="Netatmo Weather MCP Server")
-    parser.add_argument("--host", default="localhost", help="Host to bind to")
-    parser.add_argument("--port", type=int, default=3000, help="Port to bind to")
+    parser = create_argument_parser("netatmo-weather-mcp")
     parser.add_argument("--log-level", default="INFO", help="Logging level")
 
     args = parser.parse_args()
@@ -459,8 +455,8 @@ def main():
 
     server = create_server()
 
-    # Run the server using FastMCP 3.4 stdio mode
-    run_server(server, server_name="netatmo-weather-mcp")
+    # stdio by default; HTTP with --http or MCP_TRANSPORT=http
+    run_server(server, args, server_name="netatmo-weather-mcp")
 
 
 if __name__ == "__main__":

@@ -35,6 +35,8 @@ import os
 from typing import Literal
 
 import uvicorn
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 logger = logging.getLogger(__name__)
 
@@ -84,13 +86,13 @@ Environment Variables:
 
 Examples:
   # STDIO mode (Claude Desktop)
-  python -m {server_name.replace("-", "_")} --stdio
+  python -m {server_name.replace("-", "_")}.server --stdio
 
   # HTTP mode (web apps)
-  python -m {server_name.replace("-", "_")} --http --port 10823
+  python -m {server_name.replace("-", "_")}.server --http --port 10823
 
   # Via environment
-  MCP_TRANSPORT=http MCP_PORT=10823 python -m {server_name.replace("-", "_")}
+  MCP_TRANSPORT=http MCP_PORT=10823 python -m {server_name.replace("-", "_")}.server
 """,
     )
 
@@ -222,7 +224,7 @@ async def run_server_async(mcp_app, args: argparse.Namespace | None = None, serv
 
             from fastapi.middleware.cors import CORSMiddleware
 
-            app = mcp_app.http_app()
+            app = mcp_app.http_app(path=path)
             app.add_middleware(
                 CORSMiddleware,
                 allow_origins=[
@@ -246,9 +248,10 @@ async def run_server_async(mcp_app, args: argparse.Namespace | None = None, serv
                 allow_headers=["*"],
             )
 
-            @app.get("/health")
-            async def health():
-                return {"status": "ok", "server": server_name}
+            async def health(request: Request) -> JSONResponse:
+                return JSONResponse({"status": "ok", "server": server_name})
+
+            app.add_route("/health", health, methods=["GET"])
 
             uvicorn_config = uvicorn.Config(app, host=host, port=port, log_level="info")
             server = uvicorn.Server(uvicorn_config)

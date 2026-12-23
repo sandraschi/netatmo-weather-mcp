@@ -16,7 +16,7 @@ uv run python -m netatmo_weather_mcp.server --http --port 10823
 | Port | Service |
 |------|---------|
 | 10822 | Webapp frontend (Vite) |
-| 10823 | Webapp backend (FastAPI + MCP HTTP) |
+| 10823 | Webapp backend (FastAPI, `web_app.py`) or MCP over HTTP (`server.py --http`, endpoint `/mcp`), one at a time |
 
 ## Tool Patterns
 

@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **All four weather tools can be called**: they required an internal `ctx` argument and failed on their own metrics
   code. A failed call now returns the error instead of text such as "Found 0 weather stations".
 - Forecasts use hourly history; they counted every 5 or 30 minute entry as an hour.
+- **HTTP mode works**: `--http` was rejected as an unknown argument and `MCP_TRANSPORT=http` crashed at startup.
+  `--path` / `MCP_PATH` are now used; before, they were only logged.
 - The server ends cleanly when the client disconnects, without a traceback.
 - Errors keep their type (`AuthenticationError`, `RateLimitError`, ...) instead of all becoming `NetatmoError`.
 

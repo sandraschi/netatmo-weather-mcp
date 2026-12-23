@@ -46,10 +46,14 @@ If you prefer not to use `just`:
    # stdio mode (for MCP clients like Claude Desktop)
    uv run python -m netatmo_weather_mcp.server
 
-   # HTTP mode (for web dashboard)
-   uv run uvicorn netatmo_weather_mcp.server:app --port 10823
+   # HTTP mode (for MCP clients that connect to a URL): http://127.0.0.1:10823/mcp
+   uv run python -m netatmo_weather_mcp.server --http
+
+   # Backend of the web dashboard
+   uv run uvicorn netatmo_weather_mcp.web_app:app --port 10823
    ```
-5. Open `http://localhost:10823` or the frontend URL.
+   HTTP mode and the dashboard backend share port 10823. To run both, start HTTP mode with another `--port`.
+5. For the dashboard, `.\start.ps1` starts backend and frontend; open `http://localhost:10822`.
 
 ---
 
