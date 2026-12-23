@@ -24,7 +24,6 @@ from fastmcp.server.server import ToolResult
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
 from pydantic import BaseModel, Field
 
-from .sampling.weather_sampling import WeatherSamplingManager
 from .tools.ai_sampling import AISamplingTools
 from .tools.predictive_analytics import PredictiveAnalyticsTools
 from .tools.weather_monitoring import WeatherMonitoringTools
@@ -86,13 +85,6 @@ async def lifespan(server: FastMCP):
             logger.info(f"Prometheus metrics server started on port {metrics_port}")
         except Exception as e:
             logger.warning(f"Failed to start metrics server: {e}")
-
-    # Initialize sampling manager
-    sampling_manager = WeatherSamplingManager()
-
-    # Store in server state for access by tools
-    server.state.sampling_manager = sampling_manager
-    server.state.netatmo_client = None  # Will be initialized on first use
 
     ACTIVE_CONNECTIONS.set(1)
     logger.info("Netatmo Weather MCP Server startup complete")

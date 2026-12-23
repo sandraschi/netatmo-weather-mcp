@@ -1,7 +1,5 @@
 """The metrics server must not listen on the network unless asked to (Windows Firewall prompt)."""
 
-from types import SimpleNamespace
-
 import pytest
 
 from netatmo_weather_mcp import server
@@ -18,7 +16,7 @@ async def test_metrics_server_bind_address(monkeypatch, env, addr):
     if env:
         monkeypatch.setenv("PROMETHEUS_HOST", env)
 
-    async with server.lifespan(SimpleNamespace(state=SimpleNamespace())):
+    async with server.lifespan(server.create_server()):
         pass
 
     assert calls == [((19091,), {"addr": addr})]
