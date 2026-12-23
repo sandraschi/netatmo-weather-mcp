@@ -90,7 +90,8 @@ export function Onboarding() {
               </li>
               <li className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-slate-500" />
-                Refresh token (from the token generator on the app page, scope read_station)
+                Refresh token (from the token generator on the app page, scope
+                read_station)
               </li>
             </ul>
             <Link to="/settings">
