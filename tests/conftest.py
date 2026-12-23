@@ -8,7 +8,11 @@ from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+import pytest_asyncio
+from aiohttp import web
+from aiohttp.test_utils import TestServer
 
+from netatmo_weather_mcp.core import netatmo_client
 from netatmo_weather_mcp.core.netatmo_client import NetatmoClient, WeatherData, WeatherStation
 
 
@@ -170,6 +174,58 @@ def sample_historical_data() -> dict[str, Any]:
             for i in range(24)  # 24 hours of data
         }
     }
+
+
+class FakeNetatmo:
+    """Netatmo's token, station and measure endpoints, including refresh token rotation."""
+
+    def __init__(self, stations: dict):
+        self.stations = stations
+        self.measures: dict = {"body": {}}
+        self.refresh_token = "test_refresh_token"
+        self.access_token = "none-issued"
+        self.refreshes = 0
+        self.requests: list[tuple[str, dict]] = []
+        self.failures: list[tuple[int, int, str]] = []  # (HTTP status, error code, message)
+
+    def app(self) -> web.Application:
+        app = web.Application()
+        app.router.add_post("/oauth2/token", self.token)
+        app.router.add_post("/api/getstationsdata", self.api)
+        app.router.add_post("/api/getmeasure", self.api)
+        return app
+
+    async def token(self, request: web.Request) -> web.Response:
+        form = await request.post()
+        if form["grant_type"] != "refresh_token" or form["refresh_token"] != self.refresh_token:
+            return web.json_response({"error": "invalid_grant"}, status=400)
+        self.refreshes += 1
+        self.refresh_token = f"refresh-{self.refreshes}"
+        self.access_token = f"access-{self.refreshes}"
+        return web.json_response(
+            {"access_token": self.access_token, "refresh_token": self.refresh_token, "expires_in": 10800}
+        )
+
+    async def api(self, request: web.Request) -> web.Response:
+        self.requests.append((request.path, dict(await request.post())))
+        if self.failures:
+            status, code, message = self.failures.pop(0)
+            return web.json_response({"error": {"code": code, "message": message}}, status=status)
+        if request.headers["Authorization"] != f"Bearer {self.access_token}":
+            return web.json_response({"error": {"code": 3, "message": "Access token expired"}}, status=403)
+        return web.json_response(self.stations if request.path == "/api/getstationsdata" else self.measures)
+
+
+@pytest_asyncio.fixture
+async def api(monkeypatch, tmp_path, mock_env_vars, sample_api_response):
+    """Run the fake API and point the client and its token file at it."""
+    fake = FakeNetatmo(sample_api_response)
+    async with TestServer(fake.app()) as server:
+        monkeypatch.setattr(netatmo_client, "DEFAULT_BASE_URL", str(server.make_url("/")))
+        monkeypatch.setattr(netatmo_client, "TOKEN_FILE", tmp_path / "netatmo" / "tokens.json")
+        monkeypatch.setattr(NetatmoClient, "_min_request_interval", 0)
+        monkeypatch.setattr(NetatmoClient._make_request.retry, "wait", lambda _state: 0)
+        yield fake
 
 
 @pytest.fixture

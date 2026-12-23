@@ -347,11 +347,17 @@ class NetatmoClient:
         return WeatherData.from_dashboard_data(station.dashboard_data)
 
     async def get_historical_data(
-        self, station_id: str, start_date: datetime, end_date: datetime, data_types: list[str] | None = None
+        self,
+        station_id: str,
+        start_date: datetime,
+        end_date: datetime,
+        data_types: list[str] | None = None,
+        scale: str | None = None,
     ) -> list[WeatherData]:
         """Get historical weather data for a station, oldest first.
 
         Covers what the main station module measures (see STATION_MEASURES).
+        scale is a key of MEASURE_SCALES; by default the finest one that fits in one reply.
         """
         try:
             logger.info(
@@ -367,9 +373,8 @@ class NetatmoClient:
                     f"No history for data types: {', '.join(unsupported)}. Supported: {', '.join(STATION_MEASURES)}"
                 )
 
-            # Finest resolution that fits in one reply
             date_begin, date_end = int(start_date.timestamp()), int(end_date.timestamp())
-            scale = next(
+            scale = scale or next(
                 (s for s, sec in MEASURE_SCALES.items() if (date_end - date_begin) / sec <= MEASURE_LIMIT), "1day"
             )
 

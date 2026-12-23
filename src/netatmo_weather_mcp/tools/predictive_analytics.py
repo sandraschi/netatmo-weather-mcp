@@ -100,7 +100,7 @@ class PredictiveAnalyticsTools:
         end_date = datetime.now()
         start_date = end_date - timedelta(hours=24)
 
-        historical_data = await client.get_historical_data(station_id, start_date, end_date)
+        historical_data = await client.get_historical_data(station_id, start_date, end_date, scale="1hour")
 
         if len(historical_data) < 6:  # Need at least 6 hours of data
             return {"predictions": [], "average_confidence": 0.0, "model_used": "insufficient_data"}
@@ -153,9 +153,9 @@ class PredictiveAnalyticsTools:
         """Generate comprehensive trend analysis."""
         # Get longer historical data (last 7 days)
         end_date = datetime.now()
-        start_date = end_date - timedelta(hours=analysis_hours)
+        start_date = end_date - timedelta(hours=analysis_hours + 1)  # the current hour is incomplete
 
-        historical_data = await client.get_historical_data(station_id, start_date, end_date)
+        historical_data = await client.get_historical_data(station_id, start_date, end_date, scale="1hour")
 
         if len(historical_data) < 24:  # Need at least 24 hours
             return {

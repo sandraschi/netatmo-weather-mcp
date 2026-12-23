@@ -12,7 +12,6 @@ Features:
 - Comprehensive error handling with context
 """
 
-import asyncio
 import logging
 import os
 from contextlib import asynccontextmanager
@@ -149,7 +148,6 @@ def create_server() -> FastMCP:
     # Register portmanteau weather monitoring tools
     @server.tool(annotations=_READ_ONLY)
     async def weather_station_management(
-        ctx,
         operation: str = Field(..., description="Operation to perform: 'list', 'get_info', 'get_status'"),
         station_id: str | None = Field(None, description="Station ID for specific operations"),
     ) -> dict[str, Any]:
@@ -165,10 +163,12 @@ def create_server() -> FastMCP:
             Dict containing operation results with conversational context and next action suggestions
         """
         try:
-            async with REQUEST_LATENCY.time():
+            with REQUEST_LATENCY.labels(method="tool", endpoint="weather_station_management").time():
                 REQUEST_COUNT.labels(method="tool", endpoint="weather_station_management").inc()
 
                 result = await weather_tools.manage_stations(operation, station_id)
+                if not result["success"]:
+                    return result
 
                 # Add conversational context
                 if operation == "list":
@@ -181,7 +181,7 @@ def create_server() -> FastMCP:
                 elif operation == "get_info":
                     modules = result.get("station", {}).get("modules", [])
                     result["conversation_context"] = {
-                        "message": f"Station '{result.get('station', {}).get('station_name', 'Unknown')}' "
+                        "message": f"Station '{result.get('station', {}).get('name', 'Unknown')}' "
                         f"has {len(modules)} connected modules. Ready for weather monitoring.",
                         "suggested_actions": ["get_status", "sample_weather_data"],
                         "data_quality": "high",
@@ -212,7 +212,6 @@ def create_server() -> FastMCP:
 
     @server.tool(annotations=_READ_ONLY)
     async def weather_data_operations(
-        ctx,
         operation: str = Field(..., description="Operation: 'current', 'historical', 'sample', 'analyze'"),
         station_id: str = Field(..., description="Weather station ID"),
         timeframe: str | None = Field("1h", description="Timeframe for historical data (e.g., '1h', '24h', '7d')"),
@@ -230,10 +229,12 @@ def create_server() -> FastMCP:
             Dict with weather data and AI workflow suggestions
         """
         try:
-            async with REQUEST_LATENCY.time():
+            with REQUEST_LATENCY.labels(method="tool", endpoint="weather_data_operations").time():
                 REQUEST_COUNT.labels(method="tool", endpoint="weather_data_operations").inc()
 
                 result = await weather_tools.process_weather_data(operation, station_id, timeframe, data_types)
+                if not result["success"]:
+                    return result
 
                 # Add AI workflow context
                 if operation == "current":
@@ -286,7 +287,6 @@ def create_server() -> FastMCP:
 
     @server.tool(annotations=_READ_ONLY)
     async def ai_weather_sampling(
-        ctx,
         sampling_mode: str = Field(..., description="Sampling mode: 'iterative', 'predictive', 'anomaly'"),
         station_id: str = Field(..., description="Weather station ID"),
         iterations: int = Field(5, description="Number of sampling iterations"),
@@ -304,12 +304,14 @@ def create_server() -> FastMCP:
             Dict with sampling results and AI workflow continuation suggestions
         """
         try:
-            async with REQUEST_LATENCY.time():
+            with REQUEST_LATENCY.labels(method="tool", endpoint="ai_weather_sampling").time():
                 REQUEST_COUNT.labels(method="tool", endpoint="ai_weather_sampling").inc()
 
                 result = await ai_sampling_tools.perform_sampling(
                     sampling_mode, station_id, iterations, refinement_prompt
                 )
+                if not result["success"]:
+                    return result
 
                 # Add advanced AI workflow context
                 completed_iterations = len(result.get("iterations", []))
@@ -319,8 +321,8 @@ def create_server() -> FastMCP:
                     "workflow_status": "completed" if completed_iterations >= iterations else "in_progress",
                     "suggested_next": ["predict_patterns", "analyze_anomalies", "generate_insights"],
                     "model_readiness": "high" if completed_iterations > 3 else "developing",
-                    "sampling_quality": result.get("quality_score", 0),
-                    "predictive_accuracy": result.get("accuracy_score", 0),
+                    "sampling_quality": result["final_quality_score"],
+                    "predictive_accuracy": result.get("predictive_accuracy", 0),
                 }
 
                 return result
@@ -340,7 +342,6 @@ def create_server() -> FastMCP:
 
     @server.tool(annotations=_READ_ONLY)
     async def weather_prediction_engine(
-        ctx,
         prediction_type: str = Field(..., description="Type: 'short_term', 'trend_analysis', 'anomaly_detection'"),
         station_id: str = Field(..., description="Weather station ID"),
         forecast_hours: int = Field(24, description="Hours to forecast"),
@@ -358,12 +359,14 @@ def create_server() -> FastMCP:
             Dict with predictions, confidence scores, and automation suggestions
         """
         try:
-            async with REQUEST_LATENCY.time():
+            with REQUEST_LATENCY.labels(method="tool", endpoint="weather_prediction_engine").time():
                 REQUEST_COUNT.labels(method="tool", endpoint="weather_prediction_engine").inc()
 
                 result = await predictive_tools.generate_predictions(
                     prediction_type, station_id, forecast_hours, confidence_threshold
                 )
+                if not result["success"]:
+                    return result
 
                 # Add predictive AI context
                 predictions = len(result.get("predictions", []))
@@ -457,7 +460,7 @@ def main():
     server = create_server()
 
     # Run the server using FastMCP 3.4 stdio mode
-    asyncio.run(run_server(server, server_name="netatmo-weather-mcp"))
+    run_server(server, server_name="netatmo-weather-mcp")
 
 
 if __name__ == "__main__":

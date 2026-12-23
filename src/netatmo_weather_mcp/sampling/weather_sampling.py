@@ -123,7 +123,7 @@ class WeatherSamplingManager:
             end_date = datetime.now()
             start_date = end_date - timedelta(days=7)  # Use 7 days of history
 
-            historical_data = await client.get_historical_data(station_id, start_date, end_date)
+            historical_data = await client.get_historical_data(station_id, start_date, end_date, scale="1hour")
 
             if len(historical_data) < 24:  # Need at least 24 hours of data
                 raise SamplingError("Insufficient historical data for predictive sampling")
@@ -171,7 +171,7 @@ class WeatherSamplingManager:
             end_date = datetime.now()
             start_date = end_date - timedelta(days=30)  # Use 30 days for baseline
 
-            historical_data = await client.get_historical_data(station_id, start_date, end_date)
+            historical_data = await client.get_historical_data(station_id, start_date, end_date, scale="1hour")
 
             if len(historical_data) < 168:  # Need at least a week of data
                 raise SamplingError("Insufficient data for anomaly detection")
@@ -257,7 +257,8 @@ class WeatherSamplingManager:
             model.fit(X, y)
 
             # Generate predictions
-            future_times = np.array([[len(df) + i] for i in range(forecast_hours)])
+            last_hour = df["timestamp"].iloc[-1]
+            future_times = np.array([[last_hour + i + 1] for i in range(forecast_hours)])
             predictions = model.predict(future_times)
 
             # Calculate prediction confidence (simplified)

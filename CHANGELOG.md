@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before answering `initialize`. Nothing read those values.
 - **Netatmo client works with pyatmo 9**: it called a constructor and methods that pyatmo does not have, so every
   request failed. Station data now comes from `/api/getstationsdata` and history from `/api/getmeasure`.
+- **All four weather tools can be called**: they required an internal `ctx` argument and failed on their own metrics
+  code. A failed call now returns the error instead of text such as "Found 0 weather stations".
+- Forecasts use hourly history; they counted every 5 or 30 minute entry as an hour.
+- The server ends cleanly when the client disconnects, without a traceback.
 - Errors keep their type (`AuthenticationError`, `RateLimitError`, ...) instead of all becoming `NetatmoError`.
 
 ### Breaking
