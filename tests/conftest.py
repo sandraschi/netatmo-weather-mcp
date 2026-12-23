@@ -82,8 +82,7 @@ def test_credentials() -> dict[str, str]:
     return {
         "client_id": "test_client_id",
         "client_secret": "test_client_secret",
-        "username": "test@example.com",
-        "password": "test_password",
+        "refresh_token": "test_refresh_token",
         "scope": "read_station",
     }
 
@@ -98,8 +97,7 @@ def mock_env_vars(test_credentials):
         {
             "NETATMO_CLIENT_ID": test_credentials["client_id"],
             "NETATMO_CLIENT_SECRET": test_credentials["client_secret"],
-            "NETATMO_USERNAME": test_credentials["username"],
-            "NETATMO_PASSWORD": test_credentials["password"],
+            "NETATMO_REFRESH_TOKEN": test_credentials["refresh_token"],
             "NETATMO_SCOPE": test_credentials["scope"],
             "ENABLE_METRICS": "false",  # Disable metrics in tests
             "LOG_LEVEL": "WARNING",  # Reduce log noise in tests
@@ -115,53 +113,63 @@ def mock_env_vars(test_credentials):
 
 @pytest.fixture
 def sample_api_response() -> dict[str, Any]:
-    """Sample Netatmo API response for testing."""
+    """Sample /api/getstationsdata response for testing."""
     return {
-        "homes": [
-            {
-                "id": "home123",
-                "name": "Test Home",
-                "stations": [
-                    {
-                        "id": "70:ee:50:12:34:56",
-                        "name": "Test Station",
-                        "reachable": True,
-                        "dashboard_data": {
-                            "Temperature": 22.5,
-                            "Humidity": 65,
-                            "Pressure": 1013.2,
-                            "CO2": 450,
-                            "Noise": 35,
+        "status": "ok",
+        "body": {
+            "devices": [
+                {
+                    "_id": "70:ee:50:12:34:56",
+                    "type": "NAMain",
+                    "station_name": "Test Station",
+                    "home_id": "home123",
+                    "home_name": "Test Home",
+                    "reachable": True,
+                    "last_status_store": 1640995200,
+                    "dashboard_data": {
+                        "time_utc": 1640995100,
+                        "Temperature": 22.5,
+                        "Humidity": 65,
+                        "Pressure": 1013.2,
+                        "CO2": 450,
+                        "Noise": 35,
+                    },
+                    "modules": [
+                        {
+                            "_id": "02:00:00:12:34:57",
+                            "type": "NAModule1",
+                            "module_name": "Outdoor Module",
+                            "reachable": True,
+                            "dashboard_data": {"time_utc": 1640995090, "Temperature": 3.1, "Humidity": 88},
                         },
-                        "last_status_store": 1640995200,
-                    }
-                ],
-                "modules": [
-                    {"id": "02:00:00:12:34:57", "name": "Outdoor Module", "type": "NAModule1", "reachable": True}
-                ],
-            }
-        ]
+                        {
+                            "_id": "05:00:00:12:34:58",
+                            "type": "NAModule3",
+                            "module_name": "Rain Gauge",
+                            "reachable": True,
+                            "dashboard_data": {"time_utc": 1640995080, "Rain": 0.3},
+                        },
+                    ],
+                }
+            ]
+        },
     }
 
 
 @pytest.fixture
-def sample_historical_data() -> list:
-    """Sample historical weather data for testing."""
+def sample_historical_data() -> dict[str, Any]:
+    """Sample /api/getmeasure response (optimize=false), newest entry first."""
     from datetime import datetime, timedelta
 
     base_time = datetime.now()
 
-    return [
-        {
-            "time_utc": int((base_time - timedelta(hours=i)).timestamp()),
-            "dashboard_data": {
-                "Temperature": 22.5 + (i * 0.1),  # Slight temperature variation
-                "Humidity": 65 - (i * 0.5),  # Humidity decrease over time
-                "Pressure": 1013.2 + (i * 0.2),  # Pressure increase
-            },
+    return {
+        "body": {
+            # Temperature, Humidity, Pressure, CO2, Noise
+            str(int((base_time - timedelta(hours=i)).timestamp())): [22.5 + i * 0.1, 65 - i, 1013.2 + i, None, 35]
+            for i in range(24)  # 24 hours of data
         }
-        for i in range(24)  # 24 hours of data
-    ]
+    }
 
 
 @pytest.fixture

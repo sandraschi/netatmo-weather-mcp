@@ -137,8 +137,7 @@ export interface CredentialsStatus {
 export interface CredentialsPayload {
   client_id: string;
   client_secret: string;
-  username: string;
-  password: string;
+  refresh_token: string;
   scope?: string;
 }
 

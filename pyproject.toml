@@ -38,7 +38,8 @@ dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.32.0",
     "fastmcp>=3.4.4,<4", # Fleet standard: FastMCP 3.4
-    "pyatmo>=6.0.0", # Netatmo API client
+    "pyatmo>=9.2.0,<10", # Netatmo API client
+    "aiohttp>=3.9.0,<4", # HTTP session for pyatmo
     "httpx>=0.27.0,<1.0.0", # Modern HTTP client
     "pydantic>=2.0.0,<3.0.0", # Data validation
     "python-dotenv>=1.0.0", # Environment management
@@ -88,3 +89,9 @@ ignore = ["S101", "B008", "S106", "S110", "S112", "S101", "B008", "S106", "S110"
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "space"
+# Markdown snippets are not code; cua-*.py are synced copies of the fleet templates.
+exclude = ["*.md", "scripts/cua-*.py"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/cua-*.py" = ["S310", "W291", "RUF100"]
+"tests/**" = ["S105"] # fake tokens

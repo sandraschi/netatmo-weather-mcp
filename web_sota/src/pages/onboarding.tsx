@@ -12,7 +12,6 @@ import {
   Key,
   LayoutDashboard,
   Lock,
-  Mail,
   Settings,
 } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -75,7 +74,7 @@ export function Onboarding() {
               Enter credentials in Settings
             </CardTitle>
             <CardDescription className="text-slate-400">
-              In this app, open Settings and enter the four values. They are
+              In this app, open Settings and enter the three values. They are
               stored in memory for the session only.
             </CardDescription>
           </CardHeader>
@@ -90,12 +89,8 @@ export function Onboarding() {
                 Client secret (from the app)
               </li>
               <li className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-slate-500" />
-                Username (your Netatmo account email)
-              </li>
-              <li className="flex items-center gap-2">
                 <Lock className="h-4 w-4 text-slate-500" />
-                Password (your Netatmo account password)
+                Refresh token (from the token generator on the app page, scope read_station)
               </li>
             </ul>
             <Link to="/settings">

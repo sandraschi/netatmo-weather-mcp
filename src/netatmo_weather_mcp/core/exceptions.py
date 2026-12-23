@@ -26,7 +26,8 @@ class TokenExpiredError(AuthenticationError):
     """Raised when the Netatmo access token has expired."""
 
     def __init__(self, message: str = "Netatmo access token expired", context: dict | None = None):
-        super().__init__(message, "TOKEN_EXPIRED", context)
+        super().__init__(message, context)
+        self.error_code = "TOKEN_EXPIRED"
 
 
 class DeviceNotFoundError(NetatmoError):

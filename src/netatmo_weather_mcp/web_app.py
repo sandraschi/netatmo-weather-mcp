@@ -32,8 +32,7 @@ class CredentialsBody(BaseModel):
 
     client_id: str
     client_secret: str
-    username: str
-    password: str
+    refresh_token: str
     scope: str = "read_station"
 
 
@@ -115,8 +114,7 @@ async def set_credentials(body: CredentialsBody):
     _credentials_override = NetatmoCredentials(
         client_id=body.client_id,
         client_secret=body.client_secret,
-        username=body.username,
-        password=body.password,
+        refresh_token=body.refresh_token,
         scope=body.scope or "read_station",
     )
     _tools = None

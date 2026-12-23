@@ -63,8 +63,7 @@ export function Settings() {
 
   const [clientId, setClientId] = useState("");
   const [clientSecret, setClientSecret] = useState("");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  const [refreshToken, setRefreshToken] = useState("");
   const [credentialsSaved, setCredentialsSaved] = useState<boolean | null>(null);
   const [credentialsError, setCredentialsError] = useState<string | null>(null);
 
@@ -92,16 +91,15 @@ export function Settings() {
 
   async function handleSaveCredentials() {
     setCredentialsError(null);
-    if (!clientId.trim() || !clientSecret.trim() || !username.trim() || !password.trim()) {
-      setCredentialsError("Fill all four fields.");
+    if (!clientId.trim() || !clientSecret.trim() || !refreshToken.trim()) {
+      setCredentialsError("Fill all three fields.");
       return;
     }
     try {
       await saveCredentials({
         client_id: clientId.trim(),
         client_secret: clientSecret.trim(),
-        username: username.trim(),
-        password: password.trim(),
+        refresh_token: refreshToken.trim(),
       });
       setCredentialsSaved(true);
     } catch (e) {
@@ -147,7 +145,7 @@ export function Settings() {
           <CardTitle className="text-white">Netatmo credentials</CardTitle>
           <CardDescription className="text-slate-400">
             Enter your Netatmo API credentials. Stored in memory for this session only (lost on backend restart).
-            Alternatively set env: NETATMO_CLIENT_ID, NETATMO_CLIENT_SECRET, NETATMO_USERNAME, NETATMO_PASSWORD.
+            Alternatively set env: NETATMO_CLIENT_ID, NETATMO_CLIENT_SECRET, NETATMO_REFRESH_TOKEN.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -173,27 +171,15 @@ export function Settings() {
             />
           </div>
           <div className="grid gap-2">
-            <Label className="text-slate-300">Username (email)</Label>
-            <Input
-              className="bg-slate-900 border-slate-800 text-slate-100 placeholder:text-slate-400"
-              type="email"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="Netatmo account email"
-              autoComplete="off"
-              data-testid="settings-email"
-            />
-          </div>
-          <div className="grid gap-2">
-            <Label className="text-slate-300">Password</Label>
+            <Label className="text-slate-300">Refresh token</Label>
             <Input
               className="bg-slate-900 border-slate-800 text-slate-100 placeholder:text-slate-400"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Netatmo account password"
+              value={refreshToken}
+              onChange={(e) => setRefreshToken(e.target.value)}
+              placeholder="Netatmo refresh token (scope read_station)"
               autoComplete="off"
-              data-testid="settings-password"
+              data-testid="settings-refresh-token"
             />
           </div>
           <Button
