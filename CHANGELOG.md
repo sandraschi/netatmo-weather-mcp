@@ -10,6 +10,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - **Metrics server no longer listens on the network**: port 9091 was open on all interfaces, which makes
   Windows Firewall prompt. It now uses `127.0.0.1`; set `PROMETHEUS_HOST=0.0.0.0` to open it (the Docker image does).
+- **MCP server starts again**: the lifespan set `server.state`, which FastMCP 3 does not have, so the server crashed
+  before answering `initialize`. Nothing read those values.
+- **Netatmo client works with pyatmo 9**: it called a constructor and methods that pyatmo does not have, so every
+  request failed. Station data now comes from `/api/getstationsdata` and history from `/api/getmeasure`.
+- Errors keep their type (`AuthenticationError`, `RateLimitError`, ...) instead of all becoming `NetatmoError`.
+
+### Breaking
+- **`NETATMO_REFRESH_TOKEN` replaces `NETATMO_USERNAME` and `NETATMO_PASSWORD`**, also in the web Settings page:
+  the Netatmo API has no login with account name and password. Generate the token on your app page at
+  dev.netatmo.com with scope `read_station`. Rotated tokens are kept in `~/.netatmo-weather-mcp/tokens.json`.
 
 ### Added
 - `llms.txt`, `llms-full.txt`, `glama.json` — fleet documentation and discovery files

@@ -82,17 +82,18 @@ Add to your `claude_desktop_config.json`:
 ```
 ### Configuration
 
-1. **Get Netatmo API Credentials:** Visit [dev.netatmo.com](https://dev.netatmo.com), create an app, note Client ID and Client Secret.
+1. **Get Netatmo API Credentials:** Visit [dev.netatmo.com](https://dev.netatmo.com), create an app, note Client ID and Client Secret, then generate a token with scope `read_station` on the app page and note the refresh token. Account username and password are not used: the Netatmo API only offers token login.
 
 2. **Credentials** (choose one):
    - **Environment variables:**
      ```bash
      export NETATMO_CLIENT_ID="your_client_id"
      export NETATMO_CLIENT_SECRET="your_client_secret"
-     export NETATMO_USERNAME="your_email@domain.com"
-     export NETATMO_PASSWORD="your_password"
+     export NETATMO_REFRESH_TOKEN="your_refresh_token"
      ```
-   - **Webapp Settings:** Run the webapp and enter the same four values in Settings; they are stored in memory for the session only.
+   - **Webapp Settings:** Run the webapp and enter the same three values in Settings; they are stored in memory for the session only.
+
+   Netatmo replaces the refresh token on every use and invalidates the old one. The current tokens are kept in `~/.netatmo-weather-mcp/tokens.json`, so keep the token you configured and do not share it with another app.
 
 3. **Run the MCP server (stdio):**
    ```bash
@@ -117,7 +118,7 @@ To start the webapp dashboard and backend:
 
 Access the dashboard at `http://localhost:10822`.
 
-- **Onboarding:** New users can open **Get started** in the sidebar (or go to `/onboarding`) for a short guide: create an app at [dev.netatmo.com](https://dev.netatmo.com), enter Client ID/secret and account credentials in Settings, then use Dashboard and Stations.
+- **Onboarding:** New users can open **Get started** in the sidebar (or go to `/onboarding`) for a short guide: create an app at [dev.netatmo.com](https://dev.netatmo.com), enter Client ID, Client secret and refresh token in Settings, then use Dashboard and Stations.
 - **Pages:** Get started (onboarding), Dashboard (health, stations, current weather), Stations (list and readings), Trends (placeholder), Chat (placeholder), Settings (backend URL and Netatmo credentials).
 - **Stations:** Loaded from your Netatmo account via the cloud API after credentials are set; there is no local network discovery.
 - **Backend API:** FastAPI app in `web_app.py` exposes `GET /api/health`, `GET /api/stations`, `GET /api/stations/{id}`, `GET /api/stations/{id}/status`, `GET /api/weather/current?station_id=...`, `GET/POST /api/config/credentials` (credentials in memory for session).
@@ -254,8 +255,7 @@ netatmo-weather-mcp/
 |----------|----------|---------|-------------|
 | `NETATMO_CLIENT_ID` | Yes | - | Netatmo app client ID |
 | `NETATMO_CLIENT_SECRET` | Yes | - | Netatmo app client secret |
-| `NETATMO_USERNAME` | Yes | - | Netatmo account email |
-| `NETATMO_PASSWORD` | Yes | - | Netatmo account password |
+| `NETATMO_REFRESH_TOKEN` | Yes | - | OAuth2 refresh token with scope `read_station` |
 | `NETATMO_SCOPE` | No | `read_station` | API permissions |
 | `METRICS_PORT` | No | `9091` | Prometheus metrics port |
 | `PROMETHEUS_HOST` | No | `127.0.0.1` | Metrics server bind address (the Docker image sets `0.0.0.0`) |
@@ -277,8 +277,7 @@ Add to your MCP client configuration:
       "env": {
         "NETATMO_CLIENT_ID": "your_client_id",
         "NETATMO_CLIENT_SECRET": "your_client_secret",
-        "NETATMO_USERNAME": "your_email",
-        "NETATMO_PASSWORD": "your_password"
+        "NETATMO_REFRESH_TOKEN": "your_refresh_token"
       }
     }
   }

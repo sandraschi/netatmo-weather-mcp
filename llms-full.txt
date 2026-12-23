@@ -28,8 +28,7 @@ default 300s) reduces redundant API calls within a session.
 |----------|-------------|
 | `NETATMO_CLIENT_ID` | Netatmo API client ID |
 | `NETATMO_CLIENT_SECRET` | Netatmo API client secret |
-| `NETATMO_USERNAME` | Netatmo account email |
-| `NETATMO_PASSWORD` | Netatmo account password |
+| `NETATMO_REFRESH_TOKEN` | OAuth2 refresh token (scope `read_station`) |
 
 ### Optional env vars
 

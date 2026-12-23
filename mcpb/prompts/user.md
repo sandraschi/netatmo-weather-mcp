@@ -8,8 +8,7 @@ This MCP server provides comprehensive weather monitoring with AI sampling, pred
    ```bash
    export NETATMO_CLIENT_ID="your_client_id"
    export NETATMO_CLIENT_SECRET="your_client_secret"
-   export NETATMO_USERNAME="your_email"
-   export NETATMO_PASSWORD="your_password"
+   export NETATMO_REFRESH_TOKEN="your_refresh_token"
    ```
 
 2. **Discover Stations:**
@@ -122,8 +121,7 @@ weather_prediction_engine(
 ### Required Environment Variables
 - `NETATMO_CLIENT_ID`: Your Netatmo app client ID
 - `NETATMO_CLIENT_SECRET`: Your Netatmo app client secret
-- `NETATMO_USERNAME`: Your Netatmo account email
-- `NETATMO_PASSWORD`: Your Netatmo account password
+- `NETATMO_REFRESH_TOKEN`: OAuth2 refresh token (scope `read_station`)
 
 ### Optional Environment Variables
 - `NETATMO_SCOPE`: API permissions (default: "read_station")
