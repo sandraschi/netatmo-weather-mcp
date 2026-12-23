@@ -91,6 +91,7 @@ Add to your `claude_desktop_config.json`:
      export NETATMO_CLIENT_SECRET="your_client_secret"
      export NETATMO_REFRESH_TOKEN="your_refresh_token"
      ```
+   - **`.env` file:** copy `.env.example` to `.env` in the repo folder and fill in the same three values. The MCP server and the webapp backend both read it; variables that are already set win.
    - **Webapp Settings:** Run the webapp and enter the same three values in Settings; they are stored in memory for the session only.
 
    Netatmo replaces the refresh token on every use and invalidates the old one. The current tokens are kept in `~/.netatmo-weather-mcp/tokens.json`, so keep the token you configured and do not share it with another app.

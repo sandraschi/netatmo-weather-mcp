@@ -8,13 +8,14 @@ Uses the same WeatherMonitoringTools as the MCP server.
 import logging
 import os
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from .core.netatmo_client import NetatmoCredentials
+from .core.netatmo_client import NetatmoCredentials, load_env_file
 from .tools.weather_monitoring import WeatherMonitoringTools
 
 # Ensure src is on path when run via uvicorn from repo root or web_sota
@@ -36,10 +37,17 @@ class CredentialsBody(BaseModel):
     scope: str = "read_station"
 
 
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    load_env_file()
+    yield
+
+
 app = FastAPI(
     title="Netatmo Weather MCP API",
     description="REST API for Netatmo weather station data",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 _origins = ["http://localhost:10822", "http://127.0.0.1:10822"]

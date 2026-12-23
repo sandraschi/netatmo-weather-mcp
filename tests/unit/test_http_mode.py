@@ -13,6 +13,8 @@ from fastmcp import Client
 from netatmo_weather_mcp.transport import create_argument_parser, resolve_config
 
 STARTUP_SECONDS = 45
+# Empty values keep the server from loading the real ones from a .env file in the repo.
+NO_CREDENTIALS = dict.fromkeys(["NETATMO_CLIENT_ID", "NETATMO_CLIENT_SECRET", "NETATMO_REFRESH_TOKEN"], "")
 
 
 def free_port() -> int:
@@ -32,7 +34,7 @@ def start_server(tmp_path):
         with log.open("w") as output:
             process = subprocess.Popen(
                 [sys.executable, "-m", "netatmo_weather_mcp.server", *args],
-                env={**clean_env, "ENABLE_METRICS": "false", **env},
+                env={**clean_env, **NO_CREDENTIALS, "ENABLE_METRICS": "false", **env},
                 stdin=subprocess.DEVNULL,
                 stdout=output,
                 stderr=output,

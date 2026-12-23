@@ -17,6 +17,7 @@ from typing import Any
 
 import structlog
 from aiohttp import ClientError, ClientSession, ClientTimeout
+from dotenv import load_dotenv
 from pyatmo import AbstractAsyncAuth, ApiThrottlingError
 from pyatmo.const import AUTH_REQ_ENDPOINT, DEFAULT_BASE_URL, GETMEASURE_ENDPOINT, GETSTATIONDATA_ENDPOINT
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
@@ -35,9 +36,16 @@ from .exceptions import (
 logger = structlog.get_logger(__name__)
 
 TOKEN_FILE = Path.home() / ".netatmo-weather-mcp" / "tokens.json"
+ENV_FILE = Path(__file__).resolve().parents[3] / ".env"  # repo root
 
 # One request at a time per process: a token refresh invalidates the tokens other clients hold.
 _request_lock = asyncio.Lock()
+
+
+def load_env_file() -> None:
+    """Read settings from the .env file in the repo, if there is one. Variables already set win."""
+    load_dotenv(ENV_FILE)
+
 
 # WeatherData field -> /api/getmeasure type, for what the main station module measures
 STATION_MEASURES = {

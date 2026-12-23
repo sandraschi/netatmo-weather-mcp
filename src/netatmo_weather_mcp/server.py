@@ -23,6 +23,7 @@ from fastmcp.server.server import ToolResult
 from prometheus_client import Counter, Gauge, Histogram, start_http_server
 from pydantic import BaseModel, Field
 
+from .core.netatmo_client import load_env_file
 from .tools.ai_sampling import AISamplingTools
 from .tools.predictive_analytics import PredictiveAnalyticsTools
 from .tools.weather_monitoring import WeatherMonitoringTools
@@ -428,6 +429,7 @@ def create_server() -> FastMCP:
 
 def main():
     """Main entry point for the Netatmo Weather MCP server."""
+    load_env_file()
     parser = create_argument_parser("netatmo-weather-mcp")
     parser.add_argument("--log-level", default="INFO", help="Logging level")
 

@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dev.netatmo.com with scope `read_station`. Rotated tokens are kept in `~/.netatmo-weather-mcp/tokens.json`.
 
 ### Added
+- **The `.env` file is read**: the MCP server and the webapp backend load `.env` from the repo folder at startup.
+  `.env.example` said to create it, but nothing read it. Variables that are already set win.
 - `llms.txt`, `llms-full.txt`, `glama.json` — fleet documentation and discovery files
 - `PRD.md` — product requirements document
 - `@server.prompt()`: `weather_help`, `weather_forecast_guide` — contextual tool guidance
